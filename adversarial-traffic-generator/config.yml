@@ -1,0 +1,225 @@
+---
+
+model: './adversarial-traffic-generator/UNSW-NB15/unsw-nb15-dnn-model.joblib'
+
+x_test: './adversarial-traffic-generator/UNSW-NB15/x_test.csv'
+y_test: './adversarial-traffic-generator/UNSW-NB15/y_test.csv'
+x_train: './adversarial-traffic-generator/UNSW-NB15/x_train.csv'
+y_train: './adversarial-traffic-generator/UNSW-NB15/y_train.csv'
+
+transformation_module:
+    './adversarial-traffic-generator/UNSW-NB15/feature_space.py'
+
+attack_category: 'attack_cat'
+
+feature_groups:
+    # alter_states_ttl:
+    #     features:
+    #         # No. for each state (6) according to
+    #         # specific range of values for
+    #         # source/destination time to live (10) (11)
+    #         # This feature is calculated by finding the
+    #         # mean number of each state's
+    #         # occurrence within the packets flow.
+    #         # The value of this feature is
+    #         # highly dependent on the values of the
+    #         # features state, sttl, and dttl.
+    #         # Hence, it also needs information collected
+    #         # from the whole packet flow
+    #         # after capturing.
+    #         - ct_state_ttl
+    #         # Indicates to the state and its dependent protocol
+    #         - state: {ACC, CLO, CON, ECO, ECR, FIN, INT, MAS, PAR}
+
+    # alter_origins:
+    #     features:
+    #         # If source (1) equals to destination (3)IP
+    #         # addresses and port numbers (2)(4) are
+    #         # equal, this variable takes value 1 else 0
+    #         - is_sm_ips_ports
+    #         - srcip
+    #         - dstip
+    #         - sport
+    #         - dport
+
+    # # Service related values may be null
+    # # if given layer 7 protocol is not in use.
+    # alter_service:
+    #     features:
+    #         # Layer 7 protocol
+    #         # http, ftp, smtp, ssh, dns, ftp-data ,irc
+    #         # '-' if not much used service
+    #         - service
+    #         # the depth into the connection of http request/response transaction
+    #         # null if service!= http
+    #         - trans_depth
+    #         # Actual uncompressed content size of the data
+    #         # transferred from the server's http service.
+    #         # null if service!=http
+    #         - res_bdy_len
+    #         # No. of flows that has methods such as Get and Post in http service
+    #         - ct_flw_http_mthd
+    #         # If the ftp session is accessed by user and password then 1 else 0.
+    #         - is_ftp_login
+    #         # No of flows that has a command in ftp session.
+    #         - ct_ftp_cmd
+    # # TCP related values may be null if UDP is used
+    # alter_protocol:
+    #     features:
+    #         # Tr. layer protocol, UDP/TCP
+    #         - proto
+    #         # Src/dst TCP window advertisement value, 0 to 255
+    #         - swin
+    #         - dwin
+    #         # Src/dst TCP sequence number, 0 to 2^32 - 1
+    #         - stcpb
+    #         - dtcpb
+    #         # The TCP round-trip time is the sum of synack and ackdata floats
+    #         - tcprtt
+    #         # TCP co. setup time, the time between the SYN
+    #         # and the SYN_ACK packets.
+    #         # 0 to 2
+    #         - synack
+    #         # TCP co. setup time, the time between the SYN_ACK
+    #         # and the ACK packets.
+    #         # 0 to 2
+    #         - ackdat
+
+    # # Starting time cannot be before last time
+    alter_time:
+        features:
+            # Total duration shall be Ltime-stime
+            - dur
+            # Start and last time in UNIX Seconds
+            # They shall be plausible
+            - Stime: [Stime - 1000, Stime + 1000]
+            - Ltime: [Ltime - 1000, Ltime + 1000]
+        conditions:
+            # Time Linearity
+            - Ltime > Stime
+            # Duration equals to the difference between start and end time
+            - dur = Ltime - Stime
+
+    # Packets count alters amount of bytes and other metadata
+    # alter_src_pkts:
+    #     features:
+    #         - sbytes
+    #         # Pkts count
+    #         - Spkts
+    #         # Bits per second
+    #         - Sload: [0, 6000000000]
+    #         # Mean of the flow packet size transmitted by the src
+    #         - smeansz
+    #     conditions:
+    #         # Time Linearity
+    #         - Ltime > Stime
+
+    # alter_dst_pkts:
+    #     features:
+    #         - dbytes
+    #         # Pkts count
+    #         - Dpkts
+    #         # Bits per second, 0 to 6000000000
+    #         - Dload
+    #         # Mean of the flow packet size transmitted by the src
+    #         - dmeansz
+
+feature_constraints:
+    # Src/Dst pkts dropped or lossed
+    sloss: [0, 6000]
+    dloss: [0, 6000]
+    # Src/Dst jitter (mSec)
+    # 0 to 1500000
+    Sjit: [0, 1500000]
+    Djit: [0, 1500000]
+    # Src/dst interpacket arrival time (mSec)
+    # 0 to 800000
+    Sintpkt: [0, 800000]
+    Dintpkt: [0, 800000]
+    sttl: [0, 255]
+    dttl: {0, 255}
+
+attack_constraints:
+    Reconnaissance:
+        - dur
+        - service
+        - Sload
+        - Dload
+        - Spkts
+        - Dpktsrc
+        - Sintpkt
+        - Dintpkt
+    Exploits:
+        - dur
+        - ct_srv_src
+        - ct_src_ ltm
+    DoS:
+        - dur
+        - sbytes
+        - dbytes
+        - Sload
+        - Dload
+        - Spkts
+        - Dpkts
+        - res_bdy_len
+        - trans_depth
+        - Sintpkt
+        - Dintpkt
+        - synack
+        - ackdat
+    Generic:
+        - dur
+        - ct_srv_src
+        - ct_src_ ltm
+    Shellcode:
+        - dur
+        - ct_srv_src
+        - ct_src_ ltm
+    Backdoors:
+        - service
+        - ct_srv_src
+        - ct_srv_dst
+        - ct_dst_ltm
+        - ct_src_ ltm
+        - ct_src_dport_ltm
+        - ct_dst_sport_ltm
+        - ct_dst_src_ltm
+    Fuzzers:
+        - dur
+        - sbytes
+        - dbytes
+        - Sload
+        - Dload
+        - Spkts
+        - Dpkts
+        - Sintpkt
+        - Dintpkt
+        - ct_srv_src
+        - ct_srv_dst
+        - ct_dst_ltm
+        - ct_src_ ltm
+        - ct_src_dport_ltm
+        - ct_dst_sport_ltm
+        - ct_dst_src_ltm
+    Analysis:
+        - ct_srv_src
+        - ct_srv_dst
+        - ct_dst_ltm
+        - ct_src_ ltm
+        - ct_src_dport_ltm
+        - ct_dst_sport_ltm
+        - ct_dst_src_ltm
+        - service
+        - Spkts
+        - Dpkts
+    Worms:
+        - ct_srv_src
+        - ct_srv_dst
+        - ct_dst_ltm
+        - ct_src_ ltm
+        - ct_src_dport_ltm
+        - ct_dst_sport_ltm
+        - ct_dst_src_ltm
+        - service
+        - Spkts
+        - Dpkts

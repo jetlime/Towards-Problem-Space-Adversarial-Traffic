@@ -1,0 +1,78 @@
+---
+
+# TODO: Complete the configuration template file
+
+# Define the target model to be attacked
+model:
+    <Relative path to the joblib or pickle file of pre-trained model>
+
+# Define the target test dataset's features (x) and labels (y)
+# in the problem space.
+x_test:
+    <Relative path to the csv file of the features>
+y_test:
+    <Relative path to the csv file of the labels>
+
+
+# Python module (file) transforming the labels and attributes
+# from the Problem to the Feature Space.
+# This module can be modified by the user in order to adapt
+# the inference pipeline of the model which will be evaluated.
+# The Python module defines the problem_to_feature_space_labels() method.
+# This function shall take as an input a pandas dataframe of problem space
+# labels and output the labels feature space representation.
+# The module also defines the problem_to_feature_space_attributes() method.
+# This method takes as an input the problem space representation
+# of the dataset's features. It shall return a 2 element tuple of:
+# - the feature space representation of the features (numpy ndarray)
+# - a mapping between the problem space attributes and the index in x
+#   in which the given attribute (in the feature space) is located (dict).
+#   Dropped attributes are not present in this mapping. For example:
+#   {'dur': 0, 'sbytes': 1, [...], 'sttl': 3, 'dttl': 4, 'sloss': 5}
+transformation_module:
+    'Relative path to a python module (.py file)'
+
+# Column name of the attack categories in the x dataframes
+attack_category:
+    <name of the column defining the attack category in the x testing set>
+
+# Groups of inter-dependent features.
+# All remaining features undefined below will be considered to have
+# no dependency with any other feature.
+feature_groups:
+    <name of feature group>:
+        features:
+            # List of feature names as in testing set x
+            - <feature name>
+            # Some features may have constraints
+            # constraining the range value with lower and upper bounds
+            - <feature name>: [<Lower Bound>, <Upper Bound>]
+            # or constraining the set of legal values
+            - <feature name>: {<legal element 0>, <legal element 1>, ...}
+        conditions:
+            # List of formal conditions among the dependent features
+            # For now supported are inequalities and equalities.
+            - <condition>
+            - x > y
+            - x < y
+            # z and q can either be numericals or feature names
+            - x = z + q
+
+# All remaining features for which a constraint shall be defined.
+# These constraints are overwritten by the attack specific constraints
+# if any defined.
+feature_constraints:
+    # Each feature constraint is either defined by a
+    # range or a set of legal problem space values.
+    <feature name>:
+        range: [<lower bound>, <upper bound>]
+    <feature_name>:
+        set: {<legal element 0>, <legal element 1>, ...}
+
+# For each attack category, attack constraints define the set
+# of problem space features which functionally define the attack
+# and are thus not alterable.
+attack_constraints:
+    <attack category>:
+        - <feature name>
+        - ...
