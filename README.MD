@@ -14,7 +14,7 @@ Place the two dataset `.csv` files in the ``./data`` subfolder.
 
 2. Installation
 
-> Note: Our experimental scrips have only been tested with Python 3.9 and 3.10.
+> Note: Our experimental scrips have only been tested with Python 3.9, any other version of python are not compatible with our scripts.
 
 ```bash
 python -m venv ./venv
@@ -27,3 +27,4 @@ pip install -r ./requirements.txt
 - ``./autoencoder.ipynb``, ``./deep-neural-network.ipynb`` and ``./random-forest-classifier.ipynb``: Traning of the three target evaluation models. 
 - ``./evaluation-feature-space.ipynb``: Benchmarking the robustness of the three target models against a set of feature space attacks. 
 - ``./evaluation-problem-space.ipynb``: Benchmarking the robustness of the three target models against our proposed problem-space attacks.
+- ``./utils.py``: contains shared utility functions as well as the tweakable exploration parameters.
