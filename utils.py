@@ -324,9 +324,9 @@ domain_plausibility_constraints = [
         "postconditions": ["FLOW_DURATION_MILLISECONDS = DURATION_IN + DURATION_OUT"],
     },
     {
-        "transformations": {"MIN_TTL": [0, 256, 1], "MAX_TTL": [0, 256, 1]},
-        "postconditions": ["MIN_TTL < MAX_TTL"],
+        "transformations": {"MIN_TTL": [0, 255, 1], "MAX_TTL": [0, 255, 1]},
+        "postconditions": ["MIN_TTL <= MAX_TTL"],
     },
 ]
 
-preprocessing_constraints = ["IPV4_SRC_ADDR", "IPV4_DST_ADDR"]
+preprocessing_constraints = ["IPV4_SRC_ADDR", "IPV4_DST_ADDR", "L4_DST_PORT", "L4_SRC_PORT"]
