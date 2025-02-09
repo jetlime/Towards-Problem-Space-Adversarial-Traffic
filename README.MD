@@ -24,7 +24,7 @@ pip install -r ./requirements.txt
 
 ## Repository Structure
 
-- ``./autoencoder.ipynb``, ``./deep-neural-network.ipynb`` and ``./random-forest-classifier.ipynb``: Traning of the three target evaluation models. 
+- ``./autoencoder.ipynb``, ``./deep-neural-network.ipynb`` and ``./random-forest-classifier.ipynb``: These notebooks train the three target evaluation models. Running them will save the trained model weights for each of the five-fold validations using the following naming convention: ``./models/<MODELNAME>_<DATASET>_fold-<FOLDINDEX>.keras``. Additionally, for each model and dataset combination, a corresponding .pkl file will be generated. This file stores the indices of true positive samples and their class labels, which are necessary for evaluating model performance and conducting adversarial evasion exploration.
 - ``./evaluation-feature-space.ipynb``: Benchmarking the robustness of the three target models against a set of feature space attacks. 
 - ``./evaluation-problem-space.ipynb``: Benchmarking the robustness of the three target models against our proposed problem-space attacks.
 - ``./utils.py``: contains shared utility functions as well as the tweakable exploration parameters.
