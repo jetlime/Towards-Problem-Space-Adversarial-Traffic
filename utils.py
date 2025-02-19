@@ -66,7 +66,7 @@ def performance_evaluation(scores):
 
 
 def evasion_evaluation(model, adversarial_samples, y_test_true_positives):
-    y_pred_adv = model.predict(adversarial_samples, verbose=0)
+    y_pred_adv = model.predict(adversarial_samples)
     # convert prediction probabilities to binary predictions_test
     prediction_classes = np.array(
         [1 if prob > 0.5 else 0 for prob in np.ravel(y_pred_adv)]
